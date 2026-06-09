@@ -79,9 +79,15 @@
         <add ipAddress="96.0.51.202" allowed="true" />
         <add ipAddress="190.114.255.159" allowed="true" />
 
-        <!-- IP local para pruebas y administración -->
-        <add ipAddress="192.168.11.96" allowed="true" />
-        <!-- <add ipAddress="192.168.8.9" allowed="true" /> -->
+        <!-- IP local para pruebas y administración BE-->
+        <add ipAddress="192.168.10.0" subnetMask="255.255.254.0" allowed="true" />
+        <!-- IP local para pruebas y administración IM-->
+        <add ipAddress="192.168.12.0" subnetMask="255.255.254.0" allowed="true" />
+        <!-- IP local para pruebas y administración PH-->
+        <add ipAddress="192.168.14.0" subnetMask="255.255.254.0" allowed="true" />
+
+        <!-- IP local para pruebas y administración VPN-->
+        <add ipAddress="10.8.0.0" subnetMask="255.255.0.0" allowed="true" />
 
         <!-- Red interna completa del datacenter (opcional) -->
         <!-- <add ipAddress="192.168.8.0" subnetMask="255.255.255.0" allowed="true" /> -->

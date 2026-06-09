@@ -2,8 +2,7 @@
 
 ## Configuración de Reverse Proxy IIS + ARR para integración con SAP Business One v10
 
-**Service Layer** — Documentación de implementación paso a paso
-Integración de sistema externo (Auto Venta) con SAP B1
+**Service Layer** — Documentación de implementación paso a paso Integración de sistema externo (Auto Venta) con SAP B1
 
 Versión 1.0 — Junio 2026
 
@@ -83,7 +82,7 @@ Service Layer SAP B1
 | URL Rewrite Module 2.1          | Módulo de reescritura de URLs                     | Requerido |
 | Application Request Routing 3.0 | Módulo de proxy reverso                           | Requerido |
 | IP Security Module              | Para filtrado por IP de Auto Venta                | Requerido |
-| Certificado SSL                 | Autofirmado o de CA confiable                     | Requerido |
+| Certificado SSL                 | CA confiable (OpenSSL con Git)                    | Requerido |
 
 ### 2.2 Información necesaria antes de empezar
 
@@ -169,6 +168,51 @@ ApplicationRequestRouting     %ProgramFiles%\IIS\Application Request Routing\req
 ```
 
 > **ℹ Nota:** Si los módulos aparecen en este comando pero no se ven en IIS Manager, asegúrese de hacer clic en el nodo raíz del servidor (no en un sitio específico). Los íconos de ARR y URL Rewrite solo aparecen a nivel de servidor en la sección IIS del panel central.
+
+### 3.4 Instalación de OpenSSL a través de Git
+1. Instalar Git desde la web oficial: https://git-scm.com/install/windows
+
+2. Ejecuta el instalador. En las opciones del wizard:
+```bash
+1. Licencia                    → Next
+2. Carpeta de instalación      → dejar default (C:\Program Files\Git)
+3. Componentes                 → dejar default → Next
+4. Editor por defecto          → cualquiera → Next
+5. PATH environment            → seleccionar:
+   "Git from the command line and also from 3rd-party software"
+6. SSH executable              → Use bundled OpenSSH → Next
+7. HTTPS transport backend     → Use the OpenSSL library → Next
+8. Resto de opciones           → dejar default → Next → Install
+```
+
+> **ℹ Nota:** Lo importante es el paso 5 (agrega Git y OpenSSL al PATH del sistema) y el paso 7 (incluye OpenSSL).
+3. Agregar Git al PATH
+```powershell
+#Script 1
+$gitSSL = "C:\Program Files\Git\usr\bin"
+
+#Script 2
+[Environment]::SetEnvironmentVariable(
+  "Path",
+  "$([Environment]::GetEnvironmentVariable('Path', 'Machine'));$gitSSL",
+  "Machine"
+)
+```
+4. Cerrar y abrir PowerShell de nuevo y probar
+```powershell
+# Verificar Git
+git --version
+
+## Respuesta
+git version 2.54.0.windows.1
+
+# Verificar OpenSSL (viene incluido con Git)
+openssl version
+
+## Respuesta
+OpenSSL 3.5.6 7 Apr 2026 (Library: OpenSSL 3.5.6 7 Apr 2026)
+```
+
 
 ---
 
@@ -372,10 +416,17 @@ A continuación se presenta el archivo completo con todas las protecciones y reg
         <requestLimits maxAllowedContentLength="2097152" />
       </requestFiltering>
 
+     <!-- Filtrado de IP - solo Auto Venta puede conectarse -->
+      <!-- allowUnlisted="false" bloquea TODAS las IPs que no estén en la lista -->
       <ipSecurity allowUnlisted="false" denyAction="Forbidden">
+
+        <!-- Lista de IPs de Auto Venta  -->
         <add ipAddress="200.100.XX.XX" allowed="true" />
         <add ipAddress="200.100.XX.XY" allowed="true" />
         <add ipAddress="192.168.8.9" allowed="true" />
+
+
+        <!-- IP local para pruebas y administración BE-->
       </ipSecurity>
     </security>
 
