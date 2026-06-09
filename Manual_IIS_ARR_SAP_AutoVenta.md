@@ -377,7 +377,8 @@ A continuación se presenta el archivo completo con todas las protecciones y reg
         </rule>
 
         <rule name="Allow SAP Endpoints" stopProcessing="true">
-          <match url="^b1s/v1/(Orders|Invoices|BusinessPartners|Items|PriceLists|ItemWarehouseInfo)(.*)" />
+          <match 
+            url="^b1s/v1/(Orders|Invoices|DeliveryNotes|Returns|BusinessPartners|IncomingPayments|Items|ItemGroups|Manufacturers|PriceLists|SpecialPrices|Activities|SalesPersons|Warehouses)(.*)" />
           <action type="Rewrite"
             url="https://WIN-BBRFLMARMSS:50000/b1s/v1/{R:1}{R:2}"
             appendQueryString="true" />
